@@ -1,0 +1,32 @@
+{# FR-21. Controller passes: user, quiz, result (score, total_marks, percentage), correct_count, wrong_count,
+   unanswered_count, show_answers (bool), release_time (datetime or None), review (list or None).
+   Each review item: question_text, selected_text (or None), correct_text, is_correct #}
+{% extends "base.html" %}
+{% block title %}Result - Quizora{% endblock %}
+{% block heading %}{{ quiz.title }}: your result{% endblock %}
+{% block content %}
+<div class="qz-hero mb-4">
+  <div class="qz-percent">{{ result.percentage|round(1) }}%</div>
+  <div>You scored {{ result.score }} out of {{ result.total_marks }} marks.</div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-4"><div class="qz-stat ok"><strong>{{ correct_count }}</strong> Correct</div></div>
+  <div class="col-4"><div class="qz-stat bad"><strong>{{ wrong_count }}</strong> Wrong</div></div>
+  <div class="col-4"><div class="qz-stat"><strong>{{ unanswered_count }}</strong> Unanswered</div></div>
+</div>
+
+<h2 class="h5 mb-3">Answer review</h2>
+{% if show_answers and review %}
+  {% for item in review %}
+  <div class="qz-card mb-2 {{ 'qz-right' if item.is_correct else 'qz-wrong' }}">
+    <p class="mb-1"><strong>{{ loop.index }}.</strong> {{ item.question_text }}</p>
+    <p class="small mb-0">Your answer: {{ item.selected_text or 'No answer' }}
+      {% if not item.is_correct %}&middot; Correct answer: {{ item.correct_text }}{% endif %}</p>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-info">Correct answers are hidden until
+    {% if release_time %}{{ release_time.strftime('%b %d, %Y %H:%M') }}{% else %}your instructor releases them{% endif %}.</div>
+{% endif %}
+<a class="btn btn-outline-primary mt-3" href="{{ url_for('attempt.dashboard') }}">Back to dashboard</a>
+{% endblock %}
