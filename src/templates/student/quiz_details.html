@@ -1,30 +1,100 @@
-{# FR-15 / FR-16. Controller passes: user, quiz, question_count, total_marks, state ('open'|'not_open'|'attempted'),
-   in_progress_attempt (Attempt or None), not_open_reason (text or None) #}
 {% extends "base.html" %}
-{% block title %}{{ quiz.title }} - Quizora{% endblock %}
-{% block heading %}{{ quiz.title }}{% endblock %}
-{% block content %}
-<div class="qz-card" style="max-width: 640px;">
-  <p class="text-muted">{{ quiz.course.course_name }}</p>
-  <dl class="row mb-4">
-    <dt class="col-5">Duration</dt><dd class="col-7">{{ quiz.duration }} minutes</dd>
-    <dt class="col-5">Questions</dt><dd class="col-7">{{ question_count }}</dd>
-    <dt class="col-5">Total marks</dt><dd class="col-7">{{ total_marks }}</dd>
-    <dt class="col-5">Opens</dt><dd class="col-7">{{ quiz.start_date.strftime('%b %d, %Y %H:%M') }}</dd>
-    <dt class="col-5">Closes</dt><dd class="col-7">{{ quiz.end_date.strftime('%b %d, %Y %H:%M') }}</dd>
-  </dl>
 
-  {% if state == 'open' %}
-    <p class="small text-muted">The timer starts when you press the button and cannot be paused.</p>
-    <form method="post" action="{{ url_for('attempt.start', quiz_id=quiz.quiz_id) }}">
-      <button class="btn btn-primary" type="submit">
-        {% if in_progress_attempt %}Resume quiz{% else %}Start quiz{% endif %}
-      </button>
-    </form>
-  {% elif state == 'attempted' %}
-    <div class="alert alert-secondary mb-0">You have already submitted this quiz.</div>
-  {% else %}
-    <div class="alert alert-warning mb-0">{{ not_open_reason or 'This quiz is not available right now.' }}</div>
-  {% endif %}
+{% block title %}
+{{ quiz.title }} - Quizora
+{% endblock %}
+
+{% block heading %}
+Quiz Details
+{% endblock %}
+
+{% block content %}
+
+<a href="{{ url_for('attempt.dashboard') }}">
+
+    Back to Dashboard
+
+</a>
+
+<div class="qz-card">
+
+    <h2>{{ quiz.title }}</h2>
+
+    <p>{{ quiz.course.course_name }}</p>
+
+    <p>
+        Duration: {{ quiz.duration }} minutes
+    </p>
+
+    <p>
+        Number of Questions: {{ question_count }}
+    </p>
+
+    <p>
+        Total Marks: {{ total_marks }}
+    </p>
+
+    <p>
+        Start Date (UTC): {{ quiz.start_date }}
+    </p>
+
+    <p>
+        End Date (UTC): {{ quiz.end_date }}
+    </p>
+
+    {% if state == 'open' %}
+
+        <h3>Instructions</h3>
+
+        <ul>
+
+            <li>Read each question carefully.</li>
+
+            <li>Select one answer per question.</li>
+
+            <li>Your answers are saved automatically.</li>
+
+            <li>The timer cannot be paused.</li>
+
+        </ul>
+
+        <form method="post"
+              action="{{ url_for('attempt.start', quiz_id=quiz.quiz_id) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <button class="btn btn-primary">
+
+                {% if in_progress_attempt %}
+
+                    Resume Quiz
+
+                {% else %}
+
+                    Start Quiz
+
+                {% endif %}
+
+            </button>
+
+        </form>
+
+    {% elif state == 'attempted' %}
+
+        <p>You have already completed this quiz.</p>
+
+    {% elif state == 'expired' %}
+
+        <p>Your quiz time has expired.</p>
+
+    {% else %}
+
+        <p>This quiz is not available right now.</p>
+
+    {% endif %}
+
 </div>
+
 {% endblock %}

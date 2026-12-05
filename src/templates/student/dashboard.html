@@ -1,37 +1,126 @@
-{# FR-15. Controller passes: user, entries (list of {quiz, state}), available_count, completed_count, average_score
-   state is one of: 'open', 'not_open', 'attempted' #}
 {% extends "base.html" %}
-{% block title %}Dashboard - Quizora{% endblock %}
-{% block heading %}Welcome back, {{ user.name }}{% endblock %}
+
+{% block title %}
+Student Dashboard - Quizora
+{% endblock %}
+
+{% block heading %}
+Student Dashboard
+{% endblock %}
+
 {% block content %}
+
+<section class="qz-hero mb-4">
+
+    <p class="eyebrow">Student Workspace</p>
+
+    <h2>Welcome, {{ user.name }}</h2>
+
+    <p>
+        View your available quizzes
+        and test your knowledge.
+    </p>
+
+    <a class="btn"
+       href="{{ url_for('auth.account') }}">
+        My Account
+    </a>
+
+</section>
+
 <div class="row g-3 mb-4">
-  <div class="col-sm-4"><div class="qz-stat"><strong>{{ available_count }}</strong> Available quizzes</div></div>
-  <div class="col-sm-4"><div class="qz-stat"><strong>{{ completed_count }}</strong> Completed quizzes</div></div>
-  <div class="col-sm-4"><div class="qz-stat"><strong>{{ average_score }}%</strong> Average score</div></div>
+
+    <div class="col-sm-6">
+
+        <div class="qz-stat">
+
+            <strong>{{ available_count }}</strong>
+
+            Available Quizzes
+
+        </div>
+
+    </div>
+
+    <div class="col-sm-6">
+
+        <div class="qz-stat">
+
+            <strong>{{ completed_count }}</strong>
+
+            Completed Quizzes
+
+        </div>
+
+    </div>
+
 </div>
 
-<h2 class="h5 mb-3">Your quizzes</h2>
-{% if entries %}
-<div class="row g-3">
-  {% for e in entries %}
-  <div class="col-md-6">
-    <div class="qz-card h-100">
-      <div class="d-flex justify-content-between align-items-start">
-        <div>
-          <h3 class="h6 mb-1">{{ e.quiz.title }}</h3>
-          <p class="text-muted small mb-2">{{ e.quiz.course.course_name }}</p>
-        </div>
-        {% if e.state == 'open' %}<span class="badge text-bg-success">Open</span>
-        {% elif e.state == 'attempted' %}<span class="badge text-bg-secondary">Attempted</span>
-        {% else %}<span class="badge text-bg-warning">Not available</span>{% endif %}
-      </div>
-      <p class="small mb-3">{{ e.quiz.duration }} min &middot; closes {{ e.quiz.end_date.strftime('%b %d, %H:%M') }}</p>
-      <a class="btn btn-primary btn-sm" href="{{ url_for('attempt.details', quiz_id=e.quiz.quiz_id) }}">View details</a>
-    </div>
-  </div>
-  {% endfor %}
+<h2>Your Quizzes</h2>
+
+<div class="quiz-grid">
+
+    {% for e in entries %}
+
+    <article class="qz-card">
+
+        <h3>{{ e.quiz.title }}</h3>
+
+        <p>{{ e.quiz.course.course_name }}</p>
+
+        {% if e.state == 'open' %}
+
+            <span class="badge text-bg-success">
+                Available
+            </span>
+
+        {% elif e.state == 'attempted' %}
+
+            <span class="badge text-bg-secondary">
+                Completed
+            </span>
+
+        {% elif e.state == 'expired' %}
+
+            <span class="badge text-bg-warning">
+                Time Expired
+            </span>
+
+        {% else %}
+
+            <span class="badge text-bg-warning">
+                Not Available
+            </span>
+
+        {% endif %}
+
+        <p>
+            Duration: {{ e.quiz.duration }} minutes
+        </p>
+
+        <p>
+            Questions: {{ e.quiz.questions|length }}
+        </p>
+
+        <p>
+            Closes (UTC): {{ e.quiz.end_date }}
+        </p>
+
+        <a class="btn btn-primary"
+           href="{{ url_for('attempt.details', quiz_id=e.quiz.quiz_id) }}">
+
+            View Details
+
+        </a>
+
+    </article>
+
+    {% else %}
+
+        <p>No available quizzes.</p>
+
+    {% endfor %}
+
 </div>
-{% else %}
-<div class="qz-card text-center text-muted">No quizzes yet. Quizzes from your enrolled courses appear here once an instructor publishes them.</div>
-{% endif %}
+
 {% endblock %}
