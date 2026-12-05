@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 
 def utc_now():
-    # Naive UTC time, so it compares cleanly with what SQLite stores.
+
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 

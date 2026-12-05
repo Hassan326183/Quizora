@@ -1,4 +1,4 @@
--- SQLite prototype schema; ORM is authoritative.
+
 PRAGMA foreign_keys=ON;
 CREATE TABLE user(user_id INTEGER PRIMARY KEY,name VARCHAR(100) NOT NULL,email VARCHAR(150) NOT NULL UNIQUE,password VARCHAR(255) NOT NULL,role VARCHAR(30) NOT NULL);
 CREATE TABLE course(course_id INTEGER PRIMARY KEY,instructor_id INTEGER REFERENCES user(user_id),course_name VARCHAR(100) NOT NULL,description TEXT);
