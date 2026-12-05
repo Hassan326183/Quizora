@@ -1,5 +1,11 @@
 
 from database import db
+from datetime import datetime, timedelta, timezone
+
+
+def utc_now():
+    # Naive UTC time, so it compares cleanly with what SQLite stores.
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 # 1. User Table
@@ -38,6 +44,11 @@ class Quiz(db.Model):
     course_id = db.Column(db.Integer, db.ForeignKey("course.course_id"), nullable=False)
     title = db.Column(db.String(150), nullable=False)
     duration = db.Column(db.Integer, nullable=False)
+    start_date = db.Column(db.DateTime, nullable=False)
+    end_date = db.Column(db.DateTime, nullable=False)
+    is_published = db.Column(db.Boolean, nullable=False, default=False)
+    results_release_time = db.Column(db.DateTime)  # correct answers stay hidden until then
+    course = db.relationship("Course", backref="quizzes")
 
 
 # 6. Question Table
@@ -46,6 +57,23 @@ class Question(db.Model):
     quiz_id = db.Column(db.Integer, db.ForeignKey("quiz.quiz_id"), nullable=False)
     question_text = db.Column(db.Text, nullable=False)
     marks = db.Column(db.Numeric(5, 2), nullable=False)
+    question_type = db.Column(db.String(20), nullable=False, default="MCQ")  # MCQ or TF
+    quiz = db.relationship("Quiz", backref="questions")
+
+
+class Option(db.Model):
+    __tablename__ = "question_option"
+    option_id = db.Column(db.Integer, primary_key=True)
+    question_id = db.Column(db.Integer, db.ForeignKey("question.question_id"), nullable=False)
+    option_text = db.Column(db.String(255), nullable=False)
+    is_correct = db.Column(db.Boolean, nullable=False, default=False)
+    question = db.relationship("Question", backref="options")
+
+
+
+
+
+    
 
 
 # 7. Attempt Table
@@ -53,26 +81,58 @@ class Attempt(db.Model):
     attempt_id = db.Column(db.Integer, primary_key=True)
     student_id = db.Column(db.Integer, db.ForeignKey("user.user_id"), nullable=False)
     quiz_id = db.Column(db.Integer, db.ForeignKey("quiz.quiz_id"), nullable=False)
-    status = db.Column(db.String(30), nullable=False)
+    status = db.Column(db.String(30), nullable=False, default="in_progress")
+    started_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+    submitted_at = db.Column(db.DateTime)
+
+    # One attempt per student per quiz: the database itself blocks a second one.
+    __table_args__ = (db.UniqueConstraint("student_id", "quiz_id", name="one_attempt_per_quiz"),)
+
+    quiz = db.relationship("Quiz", backref="attempts")
+    answers = db.relationship("Answer", backref="attempt", cascade="all, delete-orphan")
+
+    def deadline(self):
+        return self.started_at + timedelta(minutes=self.quiz.duration)
+
+    def seconds_left(self, now=None):
+        now = now or utc_now()
+        return max(0, int((self.deadline() - now).total_seconds()))
+
+    def is_expired(self, now=None):
+        now = now or utc_now()
+        return now > self.deadline()
+
+    def is_submitted(self):
+        return self.status == "submitted"
+
+    def mark_submitted(self, now=None):
+        if self.is_submitted():
+            raise ValueError("This attempt was already submitted.")
+        self.status = "submitted"
+        self.submitted_at = now or utc_now()
 
 
-# 8. Answer Table
 class Answer(db.Model):
     answer_id = db.Column(db.Integer, primary_key=True)
     attempt_id = db.Column(db.Integer, db.ForeignKey("attempt.attempt_id"), nullable=False)
     question_id = db.Column(db.Integer, db.ForeignKey("question.question_id"), nullable=False)
-    answer_text = db.Column(db.Text)
+    selected_option_id = db.Column(db.Integer, db.ForeignKey("question_option.option_id"))  # empty = unanswered
+    is_correct = db.Column(db.Boolean, nullable=False, default=False)
+
+    __table_args__ = (db.UniqueConstraint("attempt_id", "question_id", name="one_answer_per_question"),)
+
+    question = db.relationship("Question")
+    selected_option = db.relationship("Option")
 
 
-# 9. Result Table
 class Result(db.Model):
     result_id = db.Column(db.Integer, primary_key=True)
-    attempt_id = db.Column(
-        db.Integer, db.ForeignKey("attempt.attempt_id"),
-        nullable=False, unique=True
-    )
+    attempt_id = db.Column(db.Integer, db.ForeignKey("attempt.attempt_id"), nullable=False, unique=True)
     score = db.Column(db.Numeric(6, 2), nullable=False)
     total_marks = db.Column(db.Numeric(6, 2), nullable=False)
+    percentage = db.Column(db.Numeric(5, 2), nullable=False, default=0)
+
+    attempt = db.relationship("Attempt", backref=db.backref("result", uselist=False))
 
 
 # 10. RegradeRequest Table
