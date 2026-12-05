@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block heading %}
+Instructor Dashboard
+{% endblock %}
+
+{% block content %}
+
+<section class="qz-hero mb-4">
+
+    <p class="eyebrow">Teaching Workspace</p>
+
+    <h2>Welcome, {{ user.name }}</h2>
+
+    <p>
+        Create assessments, manage questions
+        and publish quizzes for your students.
+    </p>
+
+    <a class="btn btn-light"
+       href="{{ url_for('instructor.edit') }}">
+
+        + Create Quiz
+
+    </a>
+
+    <a class="btn"
+       href="{{ url_for('auth.account') }}">
+
+        My Account
+
+    </a>
+
+</section>
+
+{% for c in courses %}
+
+<h2>{{ c.course_name }}</h2>
+
+<div class="quiz-grid">
+
+    {% for q in c.quizzes %}
+
+    <article class="qz-card">
+
+        {% if q.is_published %}
+
+        <span class="badge text-bg-success">
+            Published
+        </span>
+
+        {% else %}
+
+        <span class="badge text-bg-warning">
+            Draft
+        </span>
+
+        {% endif %}
+
+        <h3>{{ q.title }}</h3>
+
+        <p>Duration: {{ q.duration }} minutes</p>
+
+        <p>Questions: {{ q.questions|length }}</p>
+
+        <p>Start: {{ q.start_date }}</p>
+
+        <p>End: {{ q.end_date }}</p>
+
+        <a class="btn"
+           href="{{ url_for('instructor.edit', qid=q.quiz_id) }}">
+
+            Manage Quiz
+
+        </a>
+
+    </article>
+
+    {% else %}
+
+    <p>No quizzes yet.</p>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<p>No assigned courses.</p>
+
+{% endfor %}
+
+{% endblock %}
