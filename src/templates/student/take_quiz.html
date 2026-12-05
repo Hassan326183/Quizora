@@ -1,0 +1,37 @@
+{# FR-16 (and FR-17 autosave). Controller passes: user, quiz, attempt, questions (each: question_id, question_text, marks,
+   options[option_id, option_text]), selected (dict question_id -> option_id), seconds_left #}
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} - Quizora{% endblock %}
+{% block heading %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-9">
+    <form id="quiz-form" method="post" action="{{ url_for('attempt.submit', attempt_id=attempt.attempt_id) }}"
+          data-save-url="{{ url_for('attempt.save_answer', attempt_id=attempt.attempt_id) }}">
+      {% for q in questions %}
+      <fieldset class="qz-card mb-3">
+        <legend class="h6">Question {{ loop.index }} of {{ questions|length }}
+          <span class="text-muted fw-normal">({{ q.marks }} marks)</span></legend>
+        <p>{{ q.question_text }}</p>
+        {% for o in q.options %}
+        <div class="form-check qz-option">
+          <input class="form-check-input" type="radio" name="q_{{ q.question_id }}"
+                 id="o{{ o.option_id }}" value="{{ o.option_id }}"
+                 {% if selected.get(q.question_id) == o.option_id %}checked{% endif %}>
+          <label class="form-check-label" for="o{{ o.option_id }}">{{ o.option_text }}</label>
+        </div>
+        {% endfor %}
+      </fieldset>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">Submit quiz</button>
+    </form>
+  </div>
+  <div class="col-lg-3">
+    <div class="qz-card text-center qz-timer-box">
+      <div id="timer" data-seconds="{{ seconds_left }}" aria-live="off">--:--</div>
+      <div class="text-muted small">Time remaining</div>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/quiz_timer.js') }}"></script>
+{% endblock %}
