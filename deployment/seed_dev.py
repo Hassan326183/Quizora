@@ -1,7 +1,7 @@
 """Creates a LOCAL test database (dev_quizora.db) with sample data for the student quiz slice.
 
 Run from the project root:   python deployment/seed_dev.py
-Running it again wipes and rebuilds dev_quizora.db, so it is safe to repeat.
+Existing data is retained unless --reset is supplied.
 """
 import os
 import sys
@@ -47,6 +47,7 @@ def seed():
     db.session.add_all([student, other, instructor, course])
     db.session.flush()
 
+    course.instructor_id = instructor.user_id
     db.session.add(Enrollment(user_id=student.user_id, course_id=course.course_id))
 
     open_quiz = Quiz(course_id=course.course_id, title="Database Systems Quiz", duration=20,
@@ -83,9 +84,9 @@ def seed():
 if __name__ == "__main__":
     app = build_app()
     with app.app_context():
-        db.drop_all()
+        if "--reset" in sys.argv: db.drop_all()
         db.create_all()
-        seed()
+        if not User.query.first(): seed()
         print("Created dev_quizora.db")
         print("Users:", User.query.count(), "| Quizzes:", Quiz.query.count(),
               "| Questions:", Question.query.count(), "| Options:", Option.query.count())

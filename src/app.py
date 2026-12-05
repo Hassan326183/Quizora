@@ -1,21 +1,34 @@
-
-from flask import Flask
+from flask import Flask, redirect, url_for, session, request, abort, g
 from database import db
-import models
+from config import Config
+from models import User
+import secrets
 
-app = Flask(__name__)
+def create_app(config=None):
+    app = Flask(__name__, template_folder="views")
+    app.config.from_object(Config)
+    if config: app.config.update(config)
+    db.init_app(app)
+    from controllers.auth import bp as auth
+    app.register_blueprint(auth)
+    @app.before_request
+    def security():
+        g.user = db.session.get(User, session.get('uid')) if session.get('uid') else None
+        if request.method == 'POST' and not secrets.compare_digest(session.get('csrf','missing'), request.form.get('csrf_token') or request.headers.get('X-CSRF-Token') or ''): abort(400)
+    @app.context_processor
+    def context():
+        if 'csrf' not in session: session['csrf'] = secrets.token_hex(32)
+        return dict(user=g.user, csrf_token=session['csrf'])
+    @app.route('/')
+    def home():
+        if not g.user: return redirect(url_for('auth.login'))
+        return redirect(url_for('auth.account'))
+    @app.cli.command('expire-attempts')
+    def expire_attempts():
+        from models import Attempt, grade
+        for attempt in Attempt.query.filter_by(status='in_progress').all():
+            if attempt.is_expired(): grade(attempt)
+    with app.app_context(): db.create_all()
+    return app
 
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///quizora.db"
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-
-db.init_app(app)
-
-@app.route("/")
-def home():
-    return "Quizora is running!"
-
-with app.app_context():
-    db.create_all()
-
-if __name__ == "__main__":
-    app.run(debug=True)
+if __name__ == '__main__': create_app().run()
