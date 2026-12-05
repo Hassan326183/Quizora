@@ -47,7 +47,8 @@ class Quiz(db.Model):
     start_date = db.Column(db.DateTime, nullable=False)
     end_date = db.Column(db.DateTime, nullable=False)
     is_published = db.Column(db.Boolean, nullable=False, default=False)
-    results_release_time = db.Column(db.DateTime)  # correct answers stay hidden until then
+    results_release_time = db.Column(db.DateTime)
+
     course = db.relationship("Course", backref="quizzes")
 
 
@@ -57,7 +58,8 @@ class Question(db.Model):
     quiz_id = db.Column(db.Integer, db.ForeignKey("quiz.quiz_id"), nullable=False)
     question_text = db.Column(db.Text, nullable=False)
     marks = db.Column(db.Numeric(5, 2), nullable=False)
-    question_type = db.Column(db.String(20), nullable=False, default="MCQ")  # MCQ or TF
+    question_type = db.Column(db.String(20), nullable=False, default="MCQ")
+
     quiz = db.relationship("Quiz", backref="questions")
 
 
