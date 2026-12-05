@@ -1,10 +1,1 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
-
-</body>
-</html>
+{% extends 'base.html' %}{% block heading %}Quiz submitted{% endblock %}{% block content %}<p>Your result is saved. Feedback will be available after the configured release time (UTC): {{ quiz.results_release_time }}.</p>{% endblock %}
