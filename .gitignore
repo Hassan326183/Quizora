@@ -5,3 +5,15 @@ __pycache__/
 .env
 .pytest_cache/
 instance/
+# Test coverage
+.coverage
+.coverage.*
+htmlcov/
+
+# Python temporary files
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Local development database
+dev_quizora.db
