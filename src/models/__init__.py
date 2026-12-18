@@ -113,6 +113,49 @@ class Attempt(db.Model):
         self.submitted_at = now or utc_now()
 
 
+#PHASE 5
+class BankQuestion(db.Model):
+    bank_question_id = db.Column(db.Integer, primary_key=True)
+
+    instructor_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.user_id"),
+        nullable=False
+    )
+
+    question_text = db.Column(db.Text, nullable=False)
+    marks = db.Column(db.Numeric(5, 2), nullable=False)
+
+    question_type = db.Column(
+        db.String(20),
+        nullable=False,
+        default="MCQ"
+    )
+
+    options = db.relationship(
+        "BankOption",
+        backref="bank_question",
+        cascade="all, delete-orphan"
+    )
+
+class BankOption(db.Model):
+    bank_option_id = db.Column(db.Integer, primary_key=True)
+
+    bank_question_id = db.Column(
+        db.Integer,
+        db.ForeignKey("bank_question.bank_question_id"),
+        nullable=False
+    )
+
+    option_text = db.Column(db.String(255), nullable=False)
+
+    is_correct = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False
+    )
+
+    
 class Answer(db.Model):
     answer_id = db.Column(db.Integer, primary_key=True)
     attempt_id = db.Column(db.Integer, db.ForeignKey("attempt.attempt_id"), nullable=False)
