@@ -8,6 +8,14 @@ from controllers.auth import role_required
 bp = Blueprint('admin', __name__, url_prefix='/admin/users')
 ROLES = ('Admin', 'Instructor', 'Student', 'Parent')
 
+@bp.get('/overview')
+@role_required('Admin')
+def overview():
+    users = UserRepository.all()
+    counts = {role: sum(u.role == role for u in users) for role in ROLES}
+    statuses = {status: sum(u.approval_status == status for u in users) for status in ('approved', 'pending', 'rejected')}
+    return render_template('admin_dashboard.html', counts=counts, statuses=statuses, total=len(users), pending=[u for u in users if u.approval_status == 'pending'])
+
 @bp.get('/')
 @role_required('Admin')
 def dashboard():
