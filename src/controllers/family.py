@@ -106,3 +106,11 @@ def resolve(rid):
         r.score=score; r.percentage=score*100/r.total_marks if r.total_marks else 0
     item.status=decision; Repo.commit()
     return redirect(url_for('family.review'))
+
+@bp.post('/parent/notifications/read-all')
+@role_required('Parent')
+def read_all():
+    for n in Repo.notifications(user_id=g.user.user_id):
+        n.status='read'
+    Repo.commit()
+    return redirect(url_for('family.notifications'))

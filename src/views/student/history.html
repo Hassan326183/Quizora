@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block heading %}Quiz history{% endblock %}{% block content %}
+<a class="btn btn-primary mb-3" href="{{ url_for('attempt.export_history') }}">Download released results CSV</a>
+<div class="qz-card table-responsive"><table class="table"><thead><tr><th>Quiz</th><th>Submitted</th><th>Result</th></tr></thead><tbody>
+{% for a in rows %}<tr><td>{{ a.quiz.title }}</td><td>{{ a.submitted_at }}</td><td>{% if a.result and a.quiz.results_release_time and a.quiz.results_release_time <= now %}<a href="{{ url_for('attempt.result',attempt_id=a.attempt_id) }}">{{ a.result.percentage }}%</a>{% else %}Pending release{% endif %}</td></tr>{% else %}<tr><td colspan="3">No completed quizzes.</td></tr>{% endfor %}
+</tbody></table></div>{% endblock %}

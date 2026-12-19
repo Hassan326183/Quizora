@@ -28,6 +28,7 @@
     <p class="text-muted">{{ q.duration }} minutes · {{ q.questions|length }} questions</p>
 
     <a class="btn" href="{{ url_for('instructor.edit',qid=q.quiz_id) }}">Manage quiz</a>
+    <form method="post" action="{{ url_for('instructor.duplicate',qid=q.quiz_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-outline-primary">Duplicate quiz</button></form>
   </article>
 
   {% else %}

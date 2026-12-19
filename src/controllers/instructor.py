@@ -372,3 +372,10 @@ def export_quiz_results(qid):
             'Cache-Control': 'no-store'
         }
     )
+
+@bp.post('/quiz/<int:qid>/duplicate')
+@role_required('Instructor')
+def duplicate(qid):
+    q=QuizRepository.duplicate(owned(qid))
+    flash('Draft quiz copied successfully.', 'success')
+    return redirect(url_for('instructor.edit',qid=q.quiz_id))

@@ -93,3 +93,19 @@ class QuizRepository:
         db.session.commit()
 
         return item
+
+    @staticmethod
+    def duplicate(source):
+        from datetime import timedelta
+        from models import utc_now
+        start=utc_now()+timedelta(days=1)
+        end=start+(source.end_date-source.start_date)
+        q=Quiz(course_id=source.course_id,title=('Copy of '+source.title)[:150],duration=source.duration,start_date=start,end_date=end,results_release_time=end,is_published=False)
+        db.session.add(q)
+        for original in source.questions:
+            item=Question(quiz=q,question_text=original.question_text,question_type=original.question_type,marks=original.marks)
+            db.session.add(item)
+            for o in original.options:
+                db.session.add(Option(question=item,option_text=o.option_text,is_correct=o.is_correct))
+        db.session.commit()
+        return q

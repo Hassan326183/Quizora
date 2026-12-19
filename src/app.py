@@ -49,13 +49,14 @@ def create_app(config_name=None, *, config=None):
         if not g.user: return redirect(url_for('auth.login'))
         if g.user.role == 'Student': return redirect(url_for('attempt.dashboard'))
         if g.user.role == 'Instructor': return redirect(url_for('instructor.dashboard'))
-        if g.user.role == "Admin": return redirect(url_for("admin.overview"))
+        if g.user.role == "Admin": return redirect(url_for("admin.dashboard"))
         if g.user.role == 'Parent': return redirect(url_for('family.dashboard'))
         return 'Dashboard scheduled for final phase. <a href="/account">Account</a>'
     @app.cli.command('expire-attempts')
     def expire_attempts():
-        from models import Attempt, grade
-        for attempt in Attempt.query.filter_by(status='in_progress').all():
+        from models import grade
+        from repositories.attempt_repository import AttemptRepository
+        for attempt in AttemptRepository.in_progress():
             if attempt.is_expired(): grade(attempt)
     with app.app_context():
         db.create_all()

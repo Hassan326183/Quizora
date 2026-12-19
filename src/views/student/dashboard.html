@@ -4,6 +4,7 @@
 {% block title %}Dashboard - Quizora{% endblock %}
 {% block heading %}Welcome back, {{ user.name }}{% endblock %}
 {% block content %}
+<a class="btn btn-outline-primary mb-3" href="{{ url_for('attempt.history') }}">Quiz history</a>
 <div class="row g-3 mb-4">
   <div class="col-sm-4"><div class="qz-stat"><strong>{{ available_count }}</strong> Available quizzes</div></div>
   <div class="col-sm-4"><div class="qz-stat"><strong>{{ completed_count }}</strong> Completed quizzes</div></div>
