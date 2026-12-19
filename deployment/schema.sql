@@ -1,6 +1,6 @@
 -- SQLite prototype schema; ORM is authoritative.
 PRAGMA foreign_keys=ON;
-CREATE TABLE user(user_id INTEGER PRIMARY KEY,name VARCHAR(100) NOT NULL,email VARCHAR(150) NOT NULL UNIQUE,password VARCHAR(255) NOT NULL,role VARCHAR(30) NOT NULL);
+CREATE TABLE user(user_id INTEGER PRIMARY KEY,name VARCHAR(100) NOT NULL,email VARCHAR(150) NOT NULL UNIQUE,password VARCHAR(255) NOT NULL,role VARCHAR(30) NOT NULL,approval_status VARCHAR(20) NOT NULL DEFAULT 'approved');
 CREATE TABLE course(course_id INTEGER PRIMARY KEY,instructor_id INTEGER REFERENCES user(user_id),course_name VARCHAR(100) NOT NULL,description TEXT);
 CREATE TABLE enrollment(enrollment_id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES user(user_id),course_id INTEGER NOT NULL REFERENCES course(course_id));
 CREATE TABLE parent_link(link_id INTEGER PRIMARY KEY,parent_id INTEGER NOT NULL REFERENCES user(user_id),student_id INTEGER NOT NULL REFERENCES user(user_id));

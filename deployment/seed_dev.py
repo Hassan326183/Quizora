@@ -16,11 +16,8 @@ from models import Course, Enrollment, Option, Question, Quiz, User, utc_now
 
 
 def build_app():
-    app = Flask(__name__)
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(ROOT, "dev_quizora.db")
-    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-    db.init_app(app)
-    return app
+    from app import create_app
+    return create_app()
 
 
 def add_question(quiz, text, marks, qtype, options, correct_index):
@@ -90,10 +87,11 @@ if __name__ == "__main__":
         if "--reset" in sys.argv:
             db.drop_all()
         db.create_all()
-        if not User.query.first():
+        if not User.query.filter(User.role != "Admin").first():
             seed()
-        update_instructor()
-        print("Database:", os.path.join(ROOT, "dev_quizora.db"))
+        if User.query.filter_by(email="instructor@quizora.test", role="Instructor").first():
+            update_instructor()
+        print("Database:", db.engine.url.database)
         print("Users:", User.query.count(), "| Quizzes:", Quiz.query.count(),
               "| Questions:", Question.query.count(), "| Options:", Option.query.count())
         print("Test student login: student@quizora.test / password123")

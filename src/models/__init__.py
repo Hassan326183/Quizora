@@ -15,6 +15,7 @@ class User(db.Model):
     email = db.Column(db.String(150), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(30), nullable=False)
+    approval_status = db.Column(db.String(20), nullable=False, default="approved", server_default="approved")
 
 
 # 2. Course Table
@@ -197,16 +198,16 @@ class Notification(db.Model):
 
 from decimal import Decimal
 def grade(a):
+    from strategies.grading_strategy import get_strategy
+    from repositories.grading_repository import GradingRepository
     if a.is_submitted(): return
-    selected={x.question_id:x for x in a.answers}; score=Decimal(0); total=Decimal(0)
+    selected = {x.question_id: x for x in a.answers}
+    score = Decimal(0)
+    total = Decimal(0)
     for q in a.quiz.questions:
-        total+=q.marks; answer=selected.get(q.question_id)
+        total += q.marks
+        answer = selected.get(q.question_id)
         if answer:
-            answer.is_correct=bool(answer.selected_option and answer.selected_option.is_correct)
-            if answer.is_correct: score+=q.marks
-    claimed = Attempt.query.filter_by(attempt_id=a.attempt_id, status='in_progress').update({'status':'submitted','submitted_at':utc_now()}, synchronize_session=False)
-    if not claimed:
-        db.session.rollback()
-        return
-    db.session.add(Result(attempt_id=a.attempt_id,score=score,total_marks=total,percentage=score*100/total if total else 0))
-    db.session.commit()
+            answer.is_correct = get_strategy(q.question_type).is_correct(q, answer)
+            if answer.is_correct: score += q.marks
+    GradingRepository.finalize(a, score, total)

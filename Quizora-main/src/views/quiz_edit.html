@@ -1,0 +1,240 @@
+
+{% extends 'base.html' %}
+
+{% block heading %}Manage quiz{% endblock %}
+
+{% block content %}
+
+<form method="post" class="qz-card">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <p>
+        <label>Course
+            <select name="course">
+                {% for c in courses %}
+                <option value="{{ c.course_id }}"
+                    {% if quiz and quiz.course_id == c.course_id %}
+                    selected
+                    {% endif %}>
+                    {{ c.course_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+    </p>
+
+    <p>
+        <label>Title
+            <input name="title" required
+                   value="{{ quiz.title if quiz else '' }}">
+        </label>
+    </p>
+
+    <p>
+        <label>Duration (minutes)
+            <input type="number" name="duration"
+                   min="1" max="1440" required
+                   value="{{ quiz.duration if quiz else 20 }}">
+        </label>
+    </p>
+
+    {% for name,label,attr in [
+        ('start','Opens UTC','start_date'),
+        ('end','Closes UTC','end_date'),
+        ('release','Results release UTC','results_release_time')
+    ] %}
+
+    <p>
+        <label>{{ label }}
+            <input type="datetime-local"
+                   name="{{ name }}"
+                   {% if name != 'release' %}required{% endif %}
+                   value="{{ (quiz|attr(attr)).strftime('%Y-%m-%dT%H:%M') if quiz and (quiz|attr(attr)) else '' }}">
+        </label>
+    </p>
+
+    {% endfor %}
+
+    <p>
+        <label>
+            <input type="checkbox" name="published"
+                   {% if quiz and quiz.is_published %}checked{% endif %}>
+            Publish (requires questions)
+        </label>
+    </p>
+
+    <button class="btn btn-primary">Save quiz</button>
+
+</form>
+
+
+{% if quiz %}
+
+
+<!-- PHASE 5 Youssef - FR-23 Performance Reports -->
+
+<section class="qz-card mt-4">
+
+    <h2>Quiz Performance</h2>
+
+    <p>View student scores and download results.</p>
+
+    <a class="btn btn-primary"
+       href="{{ url_for('instructor.quiz_performance', qid=quiz.quiz_id) }}">
+        View Performance
+    </a>
+
+</section>
+
+
+<!-- Quiz Questions -->
+
+<h2 class="mt-4">Questions</h2>
+
+{% for q in quiz.questions %}
+
+<article class="qz-card mb-3">
+
+    <h3>{{ q.question_text }}</h3>
+
+    <p>Type: {{ q.question_type }}</p>
+    <p>Marks: {{ q.marks }}</p>
+
+    {% for o in q.options %}
+
+    <p>
+        {{ o.option_text }}
+
+        {% if o.is_correct %}
+            <strong>- Correct answer</strong>
+        {% endif %}
+    </p>
+
+    {% endfor %}
+
+</article>
+
+{% else %}
+
+<p>No questions added yet.</p>
+
+{% endfor %}
+
+
+{% if not quiz.is_published and not quiz.attempts %}
+
+<h2 class="mt-4">Add New Question</h2>
+
+<form method="post"
+      action="{{ url_for('instructor.question', qid=quiz.quiz_id) }}"
+      class="qz-card">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <p>
+        <label>Question
+            <input name="text" required>
+        </label>
+    </p>
+
+    <p>
+        <label>Type
+            <select name="kind">
+                <option>MCQ</option>
+                <option>TF</option>
+            </select>
+        </label>
+    </p>
+
+    <p>
+        <label>Marks
+            <input type="number" step="0.01"
+                   name="marks" required>
+        </label>
+    </p>
+
+    <p>
+        <label>MCQ options (one per line)
+            <textarea name="options"></textarea>
+        </label>
+    </p>
+
+    <p>
+        <label>
+            Correct option number (TF: 1=True, 2=False)
+            <input type="number" name="correct"
+                   min="1" required>
+        </label>
+    </p>
+
+    <button class="btn btn-primary">Add question</button>
+
+</form>
+
+
+<!-- PHASE 5 Youssef - FR-13 Assign Question -->
+
+<h2 class="mt-4">Assign from Question Bank</h2>
+
+<section class="qz-card">
+
+    <p>Reuse an existing question from your Question Bank.</p>
+
+    {% if bank_questions %}
+
+    <form method="post"
+          action="{{ url_for('instructor.assign_bank_question', qid=quiz.quiz_id) }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <p>
+            <label>Select Question
+
+                <select name="bank_question_id" required>
+
+                    {% for item in bank_questions %}
+
+                    <option value="{{ item.bank_question_id }}">
+                        {{ item.question_text }}
+                        ({{ item.question_type }} - {{ item.marks }} marks)
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </label>
+        </p>
+
+        <button type="submit" class="btn btn-primary">
+            Assign Question
+        </button>
+
+    </form>
+
+    {% else %}
+
+    <p>Your Question Bank is empty.</p>
+
+    {% endif %}
+
+    <a class="btn mt-3"
+       href="{{ url_for('instructor.question_bank') }}">
+        Open Question Bank
+    </a>
+
+</section>
+
+{% else %}
+
+<p class="qz-card mt-3">
+    Questions cannot be modified while the quiz is published
+    or has student attempts.
+</p>
+
+{% endif %}
+
+{% endif %}
+
+{% endblock %}
