@@ -380,7 +380,7 @@ The worker checks expired quiz attempts and processes automatic submissions.
 | Student | student@quizora.test | password123 |
 | Instructor | instructor@quizora.test | password123 |
 | Unenrolled Student | other@quizora.test | password123 |
-| Administrator | Created using create_admin.py | Selected during setup |
+| Administrator | Created using create_admin.py / admin@quizora.test | Admin12345 |
 | Parent | Created through registration | Selected during registration |
 
 These accounts are intended for local development and testing only.
