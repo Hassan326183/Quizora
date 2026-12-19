@@ -1,0 +1,17 @@
+name: Quizora CI
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt pytest-cov
+      - run: python -m pytest -v --cov=src --cov-report=term-missing
+      - run: docker build -t quizora .
+      - run: |
+          docker run -d --name quizora-ci -p 5001:5001 -e SECRET_KEY=ci-only-test-secret quizora
+          trap 'docker logs quizora-ci; docker rm -f quizora-ci' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 2 --fail http://localhost:5001/login

@@ -12,7 +12,8 @@ def create_app(config=None):
     from controllers.auth import bp as auth
     from controllers.instructor import bp as instructor
     from controllers.attempt import bp as attempt
-    for bp in (auth, instructor, attempt): app.register_blueprint(bp)
+    from controllers.admin import bp as admin
+    for bp in (auth, instructor, attempt, admin): app.register_blueprint(bp)
     @app.before_request
     def security():
         g.user = db.session.get(User, session.get('uid')) if session.get('uid') else None
@@ -26,6 +27,7 @@ def create_app(config=None):
         if not g.user: return redirect(url_for('auth.login'))
         if g.user.role == 'Student': return redirect(url_for('attempt.dashboard'))
         if g.user.role == 'Instructor': return redirect(url_for('instructor.dashboard'))
+        if g.user.role == "Admin": return redirect(url_for("admin.dashboard"))
         return 'Dashboard scheduled for final phase. <a href="/account">Account</a>'
     @app.cli.command('expire-attempts')
     def expire_attempts():

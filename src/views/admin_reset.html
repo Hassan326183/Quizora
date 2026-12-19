@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block heading %}Password reset token{% endblock %}{% block content %}<p>Verify the account owner's identity before privately sharing this token. It expires in 30 minutes and becomes invalid after a password change.</p><textarea readonly rows="5">{{ token }}</textarea><p><a href="{{ url_for('admin.dashboard') }}">Back</a></p>{% endblock %}
