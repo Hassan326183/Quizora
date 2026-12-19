@@ -1,9 +1,0 @@
-{% extends 'base.html' %}{% block heading %}My account{% endblock %}{% block content %}
-<form class="qz-card" method="post" action="{{ url_for('auth.update_profile') }}">
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><h2>Profile</h2><p>Role: {{ user.role }}</p>
-<label>Name<input name="name" value="{{ user.name }}" required maxlength="100"></label>
-<label>Email<input type="email" name="email" value="{{ user.email }}" required></label>
-<label>Current password<input type="password" name="current_password" required></label><button>Save profile</button></form>
-<form class="qz-card" method="post" action="{{ url_for('auth.change_password') }}"><h2>Change password</h2>
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-{% for field,label in [('current_password','Current password'),('password','New password'),('confirm_password','Confirm password')] %}<label>{{ label }}<input type="password" name="{{ field }}" required></label>{% endfor %}<button>Change password</button></form>{% endblock %}
