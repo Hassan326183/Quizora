@@ -5,20 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Quizora{% endblock %}</title>
   <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  {% if user and user.role == "Admin" %}<link href="{{ url_for('static', filename='css/admin.css') }}" rel="stylesheet">{% endif %}
 </head>
-<body>
+<body{% if user and user.role == "Admin" %} class="admin-theme"{% endif %}>
   <div class="qz-shell">
     <aside class="qz-side">
       <a class="qz-logo" href="{{ url_for('home') }}">Quiz<span>ora.</span></a>
       <p>LEARN · PRACTICE · ACHIEVE</p>
       <nav class="qz-nav">
-        <a href="{{ url_for('home') }}">{{ "Dashboard" if user else "Sign in" }}</a>
-        {% if user and user.role == "Admin" and "admin_academics" in registered_blueprints %}<a href="{{ url_for('admin_academics.courses') }}">Courses</a><a href="{{ url_for('admin_academics.enrollments') }}">Enrollments</a><a href="{{ url_for('admin_academics.reports') }}">System reports</a>{% endif %}
-        {% if user and user.role == 'Admin' %}<a href="{{ url_for('family.parents') }}">Parent links</a>{% endif %}
+        {% if user and user.role == 'Admin' %}
+        <span class="admin-nav-label">ADMIN WORKSPACE</span>
+        <a class="{{ 'active' if request.endpoint == 'admin.overview' else '' }}" href="{{ url_for('admin.overview') }}">Overview</a>
+        <a class="{{ 'active' if request.endpoint in ['admin.dashboard','admin.issue_reset'] else '' }}" href="{{ url_for('admin.dashboard') }}">Manage users</a>
+        {% else %}<a href="{{ url_for('home') }}">{{ "Dashboard" if user else "Sign in" }}</a>{% endif %}
+        {% if user and user.role == "Admin" and "admin_academics" in registered_blueprints %}<a class="{{ 'active' if request.endpoint == 'admin_academics.courses' else '' }}" href="{{ url_for('admin_academics.courses') }}">Courses</a><a class="{{ 'active' if request.endpoint == 'admin_academics.enrollments' else '' }}" href="{{ url_for('admin_academics.enrollments') }}">Enrollments</a><a class="{{ 'active' if request.endpoint == 'admin_academics.reports' else '' }}" href="{{ url_for('admin_academics.reports') }}">System reports</a>{% endif %}
+        {% if user and user.role == 'Admin' %}<a class="{{ 'active' if request.endpoint == 'family.parents' else '' }}" href="{{ url_for('family.parents') }}">Parent links</a>{% endif %}
         {% if user and user.role == 'Student' %}<a href="{{ url_for('family.regrades') }}">Regrade requests</a>{% endif %}
         {% if user and user.role == 'Instructor' %}<a href="{{ url_for('family.review') }}">Review regrades</a>{% endif %}
         {% if user and user.role == 'Parent' %}<a href="{{ url_for('family.notifications') }}">Notifications</a>{% endif %}
-        {% if user %}<a href="{{ url_for('auth.account') }}">My account</a>{% endif %}
+        {% if user %}<a class="{{ 'active' if request.endpoint == 'auth.account' else '' }}" href="{{ url_for('auth.account') }}">My account</a>{% endif %}
         {% if user %}<form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-light">Log out</button></form>{% endif %}
       </nav>
     </aside>

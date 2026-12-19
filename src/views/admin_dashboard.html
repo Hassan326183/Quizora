@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Admin overview | Quizora{% endblock %}
+{% block heading %}Administration overview{% endblock %}
+{% block content %}
+<section class="ad-hero"><div><span class="eyebrow">ADMINISTRATION / OVERVIEW</span><h2>Welcome, {{ user.name }}.</h2><p>Manage your academic platform and keep track of account access.</p></div><a class="ad-button ad-white" href="{{ url_for('admin.dashboard') }}">Manage users</a></section>
+<div class="ad-metrics">
+{% for label, value in [('Total accounts',total),('Students',counts.Student),('Instructors',counts.Instructor),('Parents',counts.Parent),('Administrators',counts.Admin)] %}<article class="ad-panel ad-metric"><span>{{ label }}</span><strong>{{ value }}</strong></article>{% endfor %}
+</div>
+<div class="ad-columns"><section class="ad-panel"><h2>Account approval</h2><p class="text-muted">Current account access status</p>
+{% for status, count in statuses.items() %}<div class="ad-progress-label"><span class="ad-status {{ status }}">{{ status|capitalize }}</span><strong>{{ count }}</strong></div><progress class="{{ status }}" value="{{ count }}" max="{{ total or 1 }}">{{ count }}</progress>{% endfor %}
+</section><section class="ad-panel"><h2>Pending requests <span class="ad-status pending">{{ statuses.pending }}</span></h2><p class="text-muted">Accounts awaiting administrator review.</p>
+{% for account in pending[:5] %}<div class="ad-request"><div><strong>{{ account.name }}</strong><small>{{ account.email }} · {{ account.role }}</small></div><a href="{{ url_for('admin.dashboard', status='pending') }}">Review</a></div>{% else %}<p class="ad-empty">No pending requests.</p>{% endfor %}
+<a class="ad-button ad-outline" href="{{ url_for('admin.dashboard', status='pending') }}">View pending accounts</a></section></div>
+<h2>Quick actions</h2><div class="ad-actions">
+{% for endpoint, label, desc in [('admin.dashboard','Manage users','Create, review and update accounts'),('admin_academics.courses','Courses','Manage academic courses'),('admin_academics.enrollments','Enrollments','Manage student enrollment'),('family.parents','Parent links','Connect parents and students'),('admin_academics.reports','System reports','Review academic performance')] %}<a class="ad-panel ad-action" href="{{ url_for(endpoint) }}"><strong>{{ label }} <span aria-hidden="true">→</span></strong><small>{{ desc }}</small></a>{% endfor %}</div>
+{% endblock %}
