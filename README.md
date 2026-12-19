@@ -1,113 +1,52 @@
-# Quizora - Team 99 / Phase 5
+# Quizora – Team 99 / Phase 5
 
 ## About the Project
 
-Quizora is an online quiz system developed for our Software Engineering project. The system allows instructors to create and manage quizzes, while students can take quizzes and receive their grades automatically.
+Quizora is an online quiz and automatic grading system developed for our Software Engineering course (CSAI 203).
 
-Phase 5 extends the instructor functionality with a reusable Question Bank, quiz performance reports, CSV export, and improved software architecture using Repository and Adapter patterns.
+The system allows instructors to create and manage quizzes, students to complete quizzes and receive their grades, parents to monitor academic performance, and administrators to manage the entire system.
+
+Phase 5 extends the previous implementation with account management, course management, student enrollment, question banks, performance reports, regrade requests, parent access, notifications, and improved software architecture.
+
+The project also includes automated testing, Docker containerization, GitHub Actions CI, and additional bonus features.
 
 ## Team Members
 
-- Hassan Ismaeel
-- Youssef Ahmed Hany
-- Khaled Kassem
-- Mohab Tamer
+| Name | Student ID |
+|---|---|
+| Hassan Ismaeel | 202400601 |
+| Youssef Ahmed Hany | 202402546 |
+| Khaled Kassem | 202401626 |
+| Mohab Tamer | 202401604 |
 
-## Technologies Used
+## System Roles
 
-- Python
-- Flask
-- Flask-SQLAlchemy
-- HTML
-- CSS
-- JavaScript
-- SQLite
-- Pytest
-- MVC Architecture
-- Repository Pattern
-- Adapter Pattern
+### Administrator
 
-## How to Run the Project
+- Access a dedicated administration dashboard.
+- View user and account approval statistics.
+- Create and manage user accounts.
+- Approve or reject registration requests.
+- Manage user roles and reset passwords.
+- Create, update and delete courses.
+- Manage student enrollment and withdrawal.
+- Manage parent-student relationships.
+- View academic and system reports.
+- Search and filter user accounts.
 
-Open the project in PyCharm or VS Code and write the following commands in the terminal:
+### Instructor
 
-Create a virtual environment:
+- Create, edit and manage quizzes.
+- Schedule and publish quizzes.
+- Set quiz duration and result release time.
+- Create and manage reusable Question Bank questions.
+- Assign questions to quizzes.
+- Create multiple-choice and true/false questions.
+- Set correct answers and question marks.
+- View student performance reports.
+- Export quiz reports to CSV.
+- Review and resolve student regrade requests.
 
-```sh
-python -m venv .venv
-```
+### Student
 
-Activate it:
-
-```sh
-.venv\Scripts\activate
-```
-
-Install the requirements:
-
-```sh
-python -m pip install -r requirements.txt
-```
-
-Set up the database:
-
-```sh
-python deployment/seed_dev.py
-```
-
-Run the application:
-
-```sh
-python app.py
-```
-
-Open the website:
-
-http://127.0.0.1:5001
-
-For automatic quiz submission, open another terminal and run:
-
-```sh
-python deployment/timeout_worker.py
-```
-
-## Test Accounts
-
-| Role | Email | Password |
-|---|---|---|
-| Student | student@quizora.test | password123 |
-| Instructor | instructor@quizora.test | password123 |
-| Unenrolled Student | other@quizora.test | password123 |
-
-These accounts are for local development and testing only.
-
-## Functional Requirements
-
-| FR | Description | Team Member |
-|---|---|---|
-| FR01 | Registration, login and logout | Hassan |
-| FR02 | Login validation | Hassan |
-| FR09 | Create and manage quizzes | Youssef |
-| FR10 | Schedule and publish quizzes | Youssef |
-| FR11 | Set quiz duration | Youssef |
-| FR12 | Create and manage reusable questions in the Question Bank | Youssef |
-| FR13 | Assign Question Bank questions to quizzes | Youssef |
-| FR14 | Add questions, correct answers and marks | Youssef |
-| FR15 | View available quizzes and details | Khaled |
-| FR16 | Start and take quizzes | Khaled |
-| FR17 | Automatically save answers | Khaled |
-| FR18 | Manual and automatic submission | Mohab |
-| FR19 | Automatic grading | Hassan |
-| FR20 | Save student grades | Hassan |
-| FR21 | View results and feedback | Mohab |
-| FR23 | View quiz performance reports | Youssef |
-| FR26 | Export quiz performance reports to CSV | Youssef |
-
-## GitHub Branches
-
-
-### Integrated local setup
-From the project root, install `requirements.txt`, run `python deployment/seed_dev.py`, then `python deployment/create_admin.py` to create or reset an administrator password. Run `python app.py` and visit http://127.0.0.1:5001. Use the same environment and DATABASE_URL for all commands. Run `python -m pytest -v` before merging. Account approval is not implemented in this package.
-
-### Account approval
-Self-registered students, parents and instructors must be approved by an administrator under Manage users before signing in. Admin-created and existing accounts remain approved. Startup adds the approval_status column to existing SQLite databases without deleting data. Back up the database before upgrading. Rejected accounts cannot sign in; existing sessions are blocked on their next request.
+- Register
