@@ -105,10 +105,3 @@ These accounts are for local development and testing only.
 
 ## GitHub Branches
 
-
-### Hassan Phase 5 draft
-Account profile editing, password change, administrator-assisted password reset and admin user creation/editing are added. Create the first administrator with `python deployment/create_admin.py`. Role changes involving existing academic records are restricted to avoid corrupting data. Account deletion/deactivation is not included.
-
-Docker: `docker build -t quizora .` then `docker run --rm -p 5001:5001 -e SECRET_KEY=your-long-random-secret -v quizora-data:/data quizora`. Create an administrator using `docker exec -it CONTAINER_ID python deployment/create_admin.py`. Run the existing timeout worker separately against the same database for disconnected attempts. Use HTTPS at the deployment proxy in production.
-
-Tests: `python -m pytest -v` (install requirements first). CI runs tests and builds and smoke-tests the Docker image. No new passing test or coverage result is claimed until executed.
