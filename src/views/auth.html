@@ -14,7 +14,7 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     {% if register %}
     <p><label>Name<input name="name" required maxlength="100"></label></p>
-    <p><label>Role<select name="role"><option>Student</option><option>Parent</option></select></label></p>
+    <p><label>Role<select name="role"><option>Student</option><option>Parent</option><option>Instructor</option></select></label></p>
     {% endif %}
     <p><label>Email<input type="email" name="email" placeholder="you@example.com" required></label></p>
     <p><label>Password<input type="password" name="password" required></label></p>

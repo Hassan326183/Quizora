@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block heading %}Manage courses{% endblock %}{% block content %}
+{% macro fields(course=None) %}
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{% if course %}<input type="hidden" name="course_id" value="{{ course.course_id }}">{% endif %}
+<label>Course name<input name="name" required maxlength="100" value="{{ course.course_name if course else '' }}"></label>
+<label>Description<textarea name="description">{{ (course.description or '') if course else '' }}</textarea></label>
+<label>Instructor<select name="instructor_id" required>{% for instructor in instructors %}<option value="{{ instructor.user_id }}" {% if course and course.instructor_id == instructor.user_id %}selected{% endif %}>{{ instructor.name }}</option>{% endfor %}</select></label>
+{% endmacro %}
+<form class="qz-card" method="post" action="{{ url_for('admin_academics.save_course') }}"><h2>Create course</h2>{{ fields() }}<button>Create</button></form>
+{% for course in courses %}<section class="qz-card"><form method="post" action="{{ url_for('admin_academics.save_course') }}">{{ fields(course) }}<button>Save</button></form><form method="post" action="{{ url_for('admin_academics.delete_course',cid=course.course_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button>Delete course</button></form></section>{% endfor %}
+{% endblock %}

@@ -13,17 +13,20 @@ jobs:
         with:
           python-version: '3.12'
 
-      - run: pip install -r requirements.txt pytest-cov
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest-cov
 
-      - run: python -m pytest -v --cov=src --cov-report=term-missing
+      - name: Run tests and coverage
+        run: python -m pytest tests -v --cov=src --cov-report=term-missing
 
-      - run: docker build -t quizora .
+      - name: Build Docker image
+        run: docker build -t quizora .
 
       - name: Verify Docker container
         run: |
           docker run -d --name quizora-ci -p 5001:5001 -e SECRET_KEY=ci-only-test-secret quizora
           sleep 5
-          curl --retry 15 --retry-all-errors --retry-delay 2 --fail http://localhost:5001/login
+          curl --retry 15 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:5001/login
 
       - name: Docker logs and cleanup
         if: always()

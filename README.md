@@ -105,3 +105,9 @@ These accounts are for local development and testing only.
 
 ## GitHub Branches
 
+
+### Integrated local setup
+From the project root, install `requirements.txt`, run `python deployment/seed_dev.py`, then `python deployment/create_admin.py` to create or reset an administrator password. Run `python app.py` and visit http://127.0.0.1:5001. Use the same environment and DATABASE_URL for all commands. Run `python -m pytest -v` before merging. Account approval is not implemented in this package.
+
+### Account approval
+Self-registered students, parents and instructors must be approved by an administrator under Manage users before signing in. Admin-created and existing accounts remain approved. Startup adds the approval_status column to existing SQLite databases without deleting data. Back up the database before upgrading. Rejected accounts cannot sign in; existing sessions are blocked on their next request.

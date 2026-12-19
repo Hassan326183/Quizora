@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block heading %}System reports{% endblock %}{% block content %}
+<section class="qz-card"><h2>Users by role</h2>{% for role, count in counts.items() %}<p>{{ role }}: {{ count }}</p>{% endfor %}</section>
+<section class="qz-card"><h2>System totals</h2>{% for label, count in totals.items() %}<p>{{ label }}: {{ count }}</p>{% endfor %}</section>
+<section class="qz-card"><h2>Course performance</h2><table><thead><tr><th>Course</th><th>Enrollments</th><th>Quizzes</th><th>Results</th><th>Average (%)</th></tr></thead><tbody>{% for name, enrolled, quizzes, results, average in rows %}<tr><td>{{ name }}</td><td>{{ enrolled }}</td><td>{{ quizzes }}</td><td>{{ results }}</td><td>{{ average if average is not none else 'N/A' }}</td></tr>{% endfor %}</tbody></table></section>{% endblock %}

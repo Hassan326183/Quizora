@@ -1,12 +1,7 @@
 from flask import Flask, redirect, url_for, session, request, abort, g
 from database import db
 from config import CONFIGS
-try:
-    from repositories.user_repository import UserRepository
-except ModuleNotFoundError as exc:
-    if exc.name != "repositories.user_repository":
-        raise
-    UserRepository = None
+from repositories.user_repository import UserRepository
 import os
 from models import User
 import secrets
@@ -30,17 +25,16 @@ def create_app(config_name=None, *, config=None):
     from controllers.family import bp as family
     for bp in (auth, instructor, attempt, admin, family):
         app.register_blueprint(bp)
-    try:
-        from controllers.admin_academics import bp as academics
-    except ModuleNotFoundError as exc:
-        if exc.name != "controllers.admin_academics":
-            raise
-    else:
-        app.register_blueprint(academics)
+    from controllers.admin_academics import bp as academics
+    app.register_blueprint(academics)
     @app.before_request
     def security():
         uid = session.get('uid')
-        g.user = (UserRepository.get(uid) if UserRepository else db.session.get(User, uid)) if uid else None
+        g.user = UserRepository.get(uid) if uid else None
+        if g.user and g.user.approval_status != "approved":
+            session.clear()
+            g.user = None
+            return redirect(url_for("auth.login"))
         if request.method == 'POST':
             token = session.get('csrf')
             supplied = request.form.get('csrf_token') or request.headers.get('X-CSRF-Token') or ''
@@ -63,7 +57,10 @@ def create_app(config_name=None, *, config=None):
         from models import Attempt, grade
         for attempt in Attempt.query.filter_by(status='in_progress').all():
             if attempt.is_expired(): grade(attempt)
-    with app.app_context(): db.create_all()
+    with app.app_context():
+        db.create_all()
+        from repositories.user_repository import ensure_approval_column
+        ensure_approval_column()
     return app
 
 if __name__ == '__main__': create_app().run()
