@@ -208,10 +208,10 @@ The application is organized into separate modules:
 
 | Feature | Team Member |
 |---|---|
-| Account approval system | Hassan |
-| Redesigned admin dashboard | Hassan |
-| User search and filtering | Hassan |
-| Account status management | Hassan |
+| Account approval system | ALL |
+| Redesigned admin dashboard | All |
+| User search and filtering | All |
+| Account status management | All |
 
 ## Team Contributions
 
