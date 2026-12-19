@@ -1,24 +1,114 @@
-# Quizora — Team 99 / Phase 4
-Flask MVC prototype. Python 3.10+ recommended. From the repository root:
+# Quizora - Team 99 / Phase 5
+
+## About the Project
+
+Quizora is an online quiz system developed for our Software Engineering project. The system allows instructors to create and manage quizzes, while students can take quizzes and receive their grades automatically.
+
+Phase 5 extends the instructor functionality with a reusable Question Bank, quiz performance reports, CSV export, and improved software architecture using Repository and Adapter patterns.
+
+## Team Members
+
+- Hassan Ismaeel
+- Youssef Ahmed Hany
+- Khaled Kassem
+- Mohab Tamer
+
+## Technologies Used
+
+- Python
+- Flask
+- Flask-SQLAlchemy
+- HTML
+- CSS
+- JavaScript
+- SQLite
+- Pytest
+- MVC Architecture
+- Repository Pattern
+- Adapter Pattern
+
+## How to Run the Project
+
+Open the project in PyCharm or VS Code and write the following commands in the terminal:
+
+Create a virtual environment:
 
 ```sh
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
+```
+
+Activate it:
+
+```sh
+.venv\Scripts\activate
+```
+
+Install the requirements:
+
+```sh
 python -m pip install -r requirements.txt
+```
+
+Set up the database:
+
+```sh
 python deployment/seed_dev.py
+```
+
+Run the application:
+
+```sh
 python app.py
 ```
-Open http://127.0.0.1:5001. Demo password for all seeded users: `password123`.
-- student@quizora.test (enrolled)
-- other@quizora.test (not enrolled)
-- instructor@quizora.test (owns demo course)
 
-Instructor: create a quiz, set UTC dates and duration, save draft, add questions, then publish. Student: log in, open quiz, answer, refresh to verify autosave, submit and view results when released. Seed quiz intentionally releases immediately for demonstration. New quizzes release no earlier than closing. Registration supports students and parents; enrollment is seeded, not self-service.
+Open the website:
 
-Run `python -m pytest -q`. The environment used to prepare this archive lacked Flask and could not install it; tests are supplied but not executed. Python compilation and SQL schema parsing were checked. Use a fresh database; `python deployment/seed_dev.py --reset` deletes local demo data. Default SQLite is a prototype deviation from Phase 3 MySQL. Set SECRET_KEY in the shell for stable sessions; do not use demo credentials in production. DATABASE_URL optionally configures the app; seed script intentionally uses local demo SQLite only. For disconnected timeout handling, run `python deployment/timeout_worker.py` in a second terminal using the same environment. It checks every two seconds. Concurrent submissions and worker operation require local testing. The modern interface uses local HTML, CSS and JavaScript without Bootstrap. No migration of old databases included.
+http://127.0.0.1:5001
 
-See docs/Phase_4_Report.pdf for traceability and outstanding checks. GitHub work must be performed by actual team members; retain branches and export main after merges.
+For automatic quiz submission, open another terminal and run:
 
-## Windows / PyCharm
-Double-click `run_windows.bat` (also starts the timeout worker; close its window when finished) or select the project `.venv/Scripts/python.exe` interpreter in PyCharm. The MVC directories are `src/models`, `src/views`, and `src/controllers`. Grading is implemented in the model.
+```sh
+python deployment/timeout_worker.py
+```
+
+## Test Accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Student | student@quizora.test | password123 |
+| Instructor | instructor@quizora.test | password123 |
+| Unenrolled Student | other@quizora.test | password123 |
+
+These accounts are for local development and testing only.
+
+## Functional Requirements
+
+| FR | Description | Team Member |
+|---|---|---|
+| FR01 | Registration, login and logout | Hassan |
+| FR02 | Login validation | Hassan |
+| FR09 | Create and manage quizzes | Youssef |
+| FR10 | Schedule and publish quizzes | Youssef |
+| FR11 | Set quiz duration | Youssef |
+| FR12 | Create and manage reusable questions in the Question Bank | Youssef |
+| FR13 | Assign Question Bank questions to quizzes | Youssef |
+| FR14 | Add questions, correct answers and marks | Youssef |
+| FR15 | View available quizzes and details | Khaled |
+| FR16 | Start and take quizzes | Khaled |
+| FR17 | Automatically save answers | Khaled |
+| FR18 | Manual and automatic submission | Mohab |
+| FR19 | Automatic grading | Hassan |
+| FR20 | Save student grades | Hassan |
+| FR21 | View results and feedback | Mohab |
+| FR23 | View quiz performance reports | Youssef |
+| FR26 | Export quiz performance reports to CSV | Youssef |
+
+## GitHub Branches
+
+
+### Hassan Phase 5 draft
+Account profile editing, password change, administrator-assisted password reset and admin user creation/editing are added. Create the first administrator with `python deployment/create_admin.py`. Role changes involving existing academic records are restricted to avoid corrupting data. Account deletion/deactivation is not included.
+
+Docker: `docker build -t quizora .` then `docker run --rm -p 5001:5001 -e SECRET_KEY=your-long-random-secret -v quizora-data:/data quizora`. Create an administrator using `docker exec -it CONTAINER_ID python deployment/create_admin.py`. Run the existing timeout worker separately against the same database for disconnected attempts. Use HTTPS at the deployment proxy in production.
+
+Tests: `python -m pytest -v` (install requirements first). CI runs tests and builds and smoke-tests the Docker image. No new passing test or coverage result is claimed until executed.

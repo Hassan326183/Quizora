@@ -1,6 +1,5 @@
-"""Creates a LOCAL test database (dev_quizora.db) with sample data for the student quiz slice.
-
-Run from the project root:   python deployment/seed_dev.py
+"""Create or update the local development database.
+Run from the project root: python deployment/seed_dev.py
 Existing data is retained unless --reset is supplied.
 """
 import os
@@ -12,7 +11,6 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from flask import Flask
 from werkzeug.security import generate_password_hash
-
 from database import db
 from models import Course, Enrollment, Option, Question, Quiz, User, utc_now
 
@@ -28,7 +26,7 @@ def build_app():
 def add_question(quiz, text, marks, qtype, options, correct_index):
     q = Question(quiz_id=quiz.quiz_id, question_text=text, marks=marks, question_type=qtype)
     db.session.add(q)
-    db.session.flush()  # gives q its question_id
+    db.session.flush()
     for i, option_text in enumerate(options):
         db.session.add(Option(question_id=q.question_id, option_text=option_text,
                               is_correct=(i == correct_index)))
@@ -36,17 +34,15 @@ def add_question(quiz, text, marks, qtype, options, correct_index):
 
 def seed():
     now = utc_now()
-
     student = User(name="Youssef Hany", email="student@quizora.test", role="Student",
                    password=generate_password_hash("password123"))
     other = User(name="Not Enrolled", email="other@quizora.test", role="Student",
                  password=generate_password_hash("password123"))
-    instructor = User(name="Dr. Sami", email="instructor@quizora.test", role="Instructor",
+    instructor = User(name="Dr. Hassan", email="instructor@quizora.test", role="Instructor",
                       password=generate_password_hash("password123"))
     course = Course(course_name="Software Engineering", description="CSAI 203")
     db.session.add_all([student, other, instructor, course])
     db.session.flush()
-
     course.instructor_id = instructor.user_id
     db.session.add(Enrollment(user_id=student.user_id, course_id=course.course_id))
 
@@ -62,32 +58,43 @@ def seed():
     db.session.add_all([open_quiz, draft_quiz, future_quiz])
     db.session.flush()
 
-    # Five questions with different marks (MCQ and True/False)
     add_question(open_quiz, "What does SQL stand for?", 2, "MCQ",
                  ["Structured Query Language", "Simple Question Logic",
                   "Sequential Query Layer", "Stored Quiz List"], 0)
     add_question(open_quiz, "Which key uniquely identifies a row in a table?", 2, "MCQ",
                  ["Foreign key", "Primary key", "Index key", "Secondary key"], 1)
-    add_question(open_quiz, "A foreign key links one table to another.", 1, "TF",
-                 ["True", "False"], 0)
-    add_question(open_quiz, "SQLite needs a separate database server.", 1, "TF",
-                 ["True", "False"], 1)
+    add_question(open_quiz, "A foreign key links one table to another.", 1, "TF", ["True", "False"], 0)
+    add_question(open_quiz, "SQLite needs a separate database server.", 1, "TF", ["True", "False"], 1)
     add_question(open_quiz, "Which command removes all rows but keeps the table?", 4, "MCQ",
                  ["DROP TABLE", "DELETE FROM table", "REMOVE TABLE", "CLEAR KEYS"], 1)
-
     add_question(draft_quiz, "This quiz is not published.", 1, "TF", ["True", "False"], 0)
     add_question(future_quiz, "This quiz has not opened yet.", 1, "TF", ["True", "False"], 0)
-
     db.session.commit()
+
+
+def update_instructor():
+    instructor = User.query.filter_by(email="instructor@quizora.test", role="Instructor").first()
+    if instructor is None:
+        raise RuntimeError("Test instructor account not found; no name was updated.")
+    instructor.name = "Dr. Hassan"
+    db.session.commit()
+    db.session.refresh(instructor)
+    if instructor.name != "Dr. Hassan":
+        raise RuntimeError("Instructor name verification failed.")
+    print("Instructor name saved and verified:", instructor.name)
 
 
 if __name__ == "__main__":
     app = build_app()
     with app.app_context():
-        if "--reset" in sys.argv: db.drop_all()
+        if "--reset" in sys.argv:
+            db.drop_all()
         db.create_all()
-        if not User.query.first(): seed()
-        print("Created dev_quizora.db")
+        if not User.query.first():
+            seed()
+        update_instructor()
+        print("Database:", os.path.join(ROOT, "dev_quizora.db"))
         print("Users:", User.query.count(), "| Quizzes:", Quiz.query.count(),
               "| Questions:", Question.query.count(), "| Options:", Option.query.count())
         print("Test student login: student@quizora.test / password123")
+        print("Test instructor login: instructor@quizora.test / password123 (default seed password)")

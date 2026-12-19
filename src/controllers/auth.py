@@ -39,3 +39,58 @@ def logout():
 def account():
     if not g.user: return redirect(url_for('auth.login'))
     return render_template('account.html')
+
+@bp.post('/account/profile')
+def update_profile():
+    if not g.user: return redirect(url_for('auth.login'))
+    name = request.form.get('name', '').strip()
+    email = request.form.get('email', '').strip().lower()
+    existing = User.query.filter_by(email=email).first()
+    if not name or len(name)>100 or '@' not in email or len(email)>150 or (existing and existing.user_id != g.user.user_id):
+        flash('Invalid or duplicate profile information.', 'danger')
+    elif not check_password_hash(g.user.password, request.form.get('current_password','')):
+        flash('Incorrect current password.', 'danger')
+    else:
+        g.user.name, g.user.email = name, email
+        db.session.commit()
+        flash('Profile updated.', 'success')
+    return redirect(url_for('auth.account'))
+
+@bp.post('/account/password')
+def change_password():
+    if not g.user: return redirect(url_for('auth.login'))
+    password = request.form.get('password','')
+    if not check_password_hash(g.user.password, request.form.get('current_password','')):
+        flash('Incorrect current password.', 'danger')
+    elif len(password)<8 or password != request.form.get('confirm_password'):
+        flash('Passwords must match and contain at least eight characters.', 'danger')
+    else:
+        g.user.password = generate_password_hash(password)
+        db.session.commit()
+        session.clear()
+        return redirect(url_for('auth.login'))
+    return redirect(url_for('auth.account'))
+
+@bp.route('/reset-password', methods=['GET','POST'])
+def reset_password():
+    from flask import current_app
+    from itsdangerous import URLSafeTimedSerializer, BadData
+    from hashlib import sha256
+    import hmac
+    serializer = URLSafeTimedSerializer(current_app.secret_key, salt='password-reset')
+    if request.method == 'POST':
+        try:
+            data = serializer.loads(request.form.get('token',''), max_age=1800)
+            user = db.session.get(User, data['uid'])
+            if not user or not hmac.compare_digest(data['version'], sha256(user.password.encode()).hexdigest()):
+                raise ValueError()
+            password = request.form.get('password','')
+            if len(password)<8 or password != request.form.get('confirm_password'):
+                flash('Passwords must match and contain at least eight characters.', 'danger')
+            else:
+                user.password = generate_password_hash(password)
+                db.session.commit(); session.clear()
+                return redirect(url_for('auth.login'))
+        except (BadData, ValueError, KeyError, TypeError):
+            flash('Invalid or expired reset token.', 'danger')
+    return render_template('reset_password.html')
